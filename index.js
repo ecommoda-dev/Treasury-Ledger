@@ -10,7 +10,7 @@
 // §CONSTANTS
 // ══════════════════════════════════════════════════════════════
 const TOOL_NAME      = 'treasury_ledger';
-const WORKER_VERSION = '1.10.0';
+const WORKER_VERSION = '1.11.0';
 
 const BOSTA_SRC = 'bosta_cash_cycle';  // extra.source لصفوف تحصيل بوسطة (COD-Payment-Center v3.11.0)
 // 🆕 v1.9.0 (15-11-2026 · قرار أحمد) — «استرداد جزئي بوسطة»: بوسطة بتدفع للعميل 2000 كاش بس (حد بوسطة) والباقي بيحوّله موظف التحصيل
@@ -580,7 +580,8 @@ const SRC_COLS = `id, timestamp, type, employee, order_id, order_name,
   json_extract(extra,'$.preRegistered')           AS pre,
   json_extract(extra,'$.hasReturn')               AS has_return,
   json_extract(extra,'$.source')                  AS src,
-  json_extract(extra,'$.legKind')                 AS leg_kind`;
+  json_extract(extra,'$.legKind')                 AS leg_kind,
+  COALESCE(json_extract(extra,'$.sessionPaymentMethods'), json_extract(extra,'$.batchExpected.methods')) AS spm`;
 
 async function loadRowsRange(db, fromIso, toIso) {
   const { results } = await db.prepare(
@@ -664,6 +665,15 @@ function buildSession(batchId, rows) {
   const rowsSum  = items.reduce((s, it) => s + it.piastres, 0);
   const expected = rowsSum - xsSum;
 
+  // 🆕 تقسيم المطلوب توريده (نقدي/انستاباي/محفظة) — نسخة الجلسة كلها متختمة على كل صف: اقرأها مرة واحدة.
+  //    عرض فقط. بيتعرض بس لو مجموعه = المتوقع بالظبط (جلسة ناقصة/قديمة/بوسطة ← null، مفيش تخمين).
+  let methods = null;
+  const spmRaw = rows.map(r => parseJSONSafe(r.spm, null)).find(v => v && typeof v === 'object');
+  if (spmRaw) {
+    const m = { cash: toPiastres(spmRaw.cash) ?? 0, instapay: toPiastres(spmRaw.instapay) ?? 0, wallet: toPiastres(spmRaw.wallet) ?? 0 };
+    if (m.cash + m.instapay + m.wallet === expected) methods = m;
+  }
+
   // مطابقة batchExpected (اللي الجلسة اتحققت عليه قبل التنفيذ)
   let beInfo = null, incomplete = false;
   const beRaw = rows.map(r => parseJSONSafe(r.be, null)).find(Boolean);
@@ -689,7 +699,7 @@ function buildSession(batchId, rows) {
     collector: first.employee || null,
     firstTimestamp: first.timestamp, day: cairoDayOf(first.timestamp),
     items, extraShipping, rowsCount: rows.length,
-    expectedPiastres: expected, incomplete, batchExpected: beInfo, problems, warnings,
+    expectedPiastres: expected, incomplete, batchExpected: beInfo, methods, problems, warnings,
   };
 }
 
@@ -735,7 +745,7 @@ function lateSession(s, ledgered) {
   if (!items.length) return null;
   // اليوم = يوم أول صف متأخر (مش يوم أول صف في الجلسة الأصلية) عشان يظهر ويتأكد في اليوم اللي اتكتب فيه
   const firstTimestamp = items[0].timestamp;
-  return { ...s, items, extraShipping: [], rowsCount: items.length, firstTimestamp, day: cairoDayOf(firstTimestamp),
+  return { ...s, items, extraShipping: [], rowsCount: items.length, firstTimestamp, day: cairoDayOf(firstTimestamp), methods: null,
            expectedPiastres: items.reduce((t, it) => t + it.piastres, 0), late: true };
 }
 
@@ -799,6 +809,7 @@ function sessionView(s, confirmation, mismatch, { withRows = true, prior = null 
     batchId: s.batchId, status, courier: s.courier, collector: s.collector,
     day: s.day, firstTimestamp: s.firstTimestamp, rowsCount: s.rowsCount,
     expected: fmtMoney(s.expectedPiastres), expectedPiastres: s.expectedPiastres,
+    methods: s.methods || null,   // 🆕 {cash,instapay,wallet} بالقروش — عرض فقط
     incomplete: s.incomplete, problems: s.problems, warnings: s.warnings,
     // 🆕 v1.5.0 — جلسة اتأكدت قبل كده وفيها صفوف اتضافت بعدها: المتوقع = الصفوف دي بس
     lateRows: s.late ? { count: s.items.length, confirmedAt: prior?.confirmed_at || null, confirmedBy: prior?.treasury_employee || null } : null,

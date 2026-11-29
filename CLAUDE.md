@@ -197,6 +197,12 @@
 - النتيجة على #65513: المتوقع = 2675 − (75 + 75) = 2525 = الدفتر (2600 − 75) ← `MATCH` والتسوية بلا فرق (`freeShipping = 150`).
 - 🔴 **انشر الخزنة قبل أول تسجيل «أجر مشوار فقط»** وإلا الأوردر بيتعلّم SHORT. الفحص: `tests/worker.test.mjs` **40** (+3: #65513 MATCH · بلا صف الأجر = MATCH بـ2600 · السلوك القديم ما اتغيّرش — والاختبار الأول بيفشل على v1.9.0) · `check-log-values` ✓. ⚠️ ما اتجرّبش على D1 حقيقي.
 
+## 🆕 تقسيم المطلوب توريده نقدي/انستاباي/محفظة (Worker v1.11.0 · 29-11-2026) — عرض فقط
+- **عقد القراءة (مفتاح جديد، إضافة بحتة):** `SRC_COLS` بقت بتقرا `spm` = `extra.sessionPaymentMethods` (بديل: `extra.batchExpected.methods`) `{cash, instapay, wallet}` — نسخة الجلسة كلها متختمة على كل صف فبتتقرا **مرة واحدة** لكل `batchId`. ⚠️ أي تغيير في أسماء المفاتيح دي في `COD-Payment-Center` لازم ينزل هنا.
+- المجموع على D1 الحقيقي = المتوقع بعد الشحن الإضافي (Σ الطرق = `batchExpected.net`). `buildSession`/`sessionView` بيرجّعوا `methods` بالقروش **بس لو مجموعها = `expectedPiastres`**؛ غير كده (بوسطة · صفوف قديمة بلا الحقل · جلسة ناقصة · صفوف متأخرة) = `null` — مفيش تخمين.
+- ما اتغيّرش: شروط التسجيل (D16/D17) ولا الدفتر. الواجهة (`Management-Center/Treasury-Ledger.html` → `pmSplit`) بتعرضه تحت «المطلوب توريده» لكل مندوب، والجلسات بلا تقسيم بتظهر «غير مصنّف». `MIN_WORKER_VERSION` ما اتغيّرتش (الواجهة بتشتغل بدون `methods`).
+- الفحص: اختبارين جدد في `tests/worker.test.mjs` (42).
+
 ## Endpoints (`index.js`)
 `check_employee` · `register_pin` · `verify_employee` · `log_logout` · `get_employees` (بوابة الدخول) ·
 `get_day` · `get_pending` · `confirm_session` · `settle_historical` · `ack_incomplete` · `reverse_entry` · `rebuild_mirror` · `get_order` · `get_alerts` · `list_ledger_orders` · `compare_orders` ·
