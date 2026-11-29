@@ -6,7 +6,7 @@
 
 أداة EcomModa لتأكيد توريد التحصيل للخزنة: موظف الخزنة بيكتب المبلغ اللي عدّه لكل جلسة تحصيل، والأداة بتقارنه بالمتوقع من D1 — مطابق بالقرش يتسجّل في دفتر append-only، وأي فرق التسجيل فيه ممنوع.
 
-- **الواجهة:** `index.html` (GitHub Pages) — **الـ Worker:** `index.js` + `wrangler.toml` — **الدفتر:** `schema.sql`
+- **Worker وبس:** `index.js` + `wrangler.toml` — **الدفتر:** `schema.sql`. الواجهة في ريبو `Management-Center` (`Treasury-Ledger.html`).
 - السياق الكامل والقرارات والمهام قبل النشر → [`CLAUDE.md`](CLAUDE.md)
 
 ```bash

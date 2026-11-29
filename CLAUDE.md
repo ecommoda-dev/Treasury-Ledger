@@ -4,11 +4,12 @@
 
 ![version](https://img.shields.io/badge/version-v1.10.0-blue)
 
+> 🔴 **من 29-11-2026 الريبو ده Worker وبس (قرار أحمد)** — `index.html` والاختبارات/الفحوصات الخاصة بيه اتشالوا بلا تحويل (الرابط القديم `https://ecommoda-dev.github.io/Treasury-Ledger/` بقى 404). **الواجهة النسخة الوحيدة منها في `Treasury-Ledger.html` جوّه ريبو `Management-Center`** (مركز الإدارة) — أي تعديل على واجهة الأداة بيتعمل هناك، ومفيش Promote للـ Worker من هناك. فحص الواجهة على الـ Worker الحقيقي اتنقل لـ `Management-Center/docs/treasury-check.mjs` (بيشغّل `index.js` من الريبو ده فوق SQLite). السر: `WORKER_SECRET` لقيمة مجموعة `management_ops`. الأقسام التحت اللي بتوصف واجهة `index.html` بقت **تاريخية**.
+
 ## الهدف
 موظف الخزنة يتأكد إن كل فلوس استلمها مندوب التحصيل (موجبة أو سالبة، لكل أوردر) **اتوردت فعلاً للخزنة**.
 موظف التحصيل وموظف الخزنة شخصين مختلفين. الأداة **مستقلة** (مش جوه أي هب) وبتشتغل من **01-10-2026**.
 
-- الواجهة: `https://ecommoda-dev.github.io/Treasury-Ledger/` (`index.html`)
 - الـ Worker: `treasury-ledger-worker` → `https://treasury-ledger-worker.ecommoda-dev.workers.dev`
 - `tool` في D1: `treasury_ledger` · D1: `ecommoda-dev-logs` (binding `DB`)
 
@@ -214,8 +215,7 @@ CORS مقفول على `https://ecommoda-dev.github.io`.
 ```bash
 npm test                # tests/worker.test.mjs — منطق الـ Worker فوق D1 shim (node:sqlite) — 37 اختبار
 node check-log-values.mjs
-npm i --no-save postcss && npm run check:ui     # فحص CSS (parser) + ربط JS
-node tests/ui-smoke.mjs [مجلد-لقطات]            # Playwright: الواجهة الحقيقية ↔ الـ Worker الحقيقي
+# فحص الواجهة على الـ Worker الحقيقي: في ريبو Management-Center → node docs/treasury-check.mjs
 ```
 ⚠️ `check-log-values.mjs` هنا **نسخة محلية مبسّطة** (النسخة القانونية v3.2 ما كانتش متاحة وقت البناء) — استبدلها بالقانونية.
 
