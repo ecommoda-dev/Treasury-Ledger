@@ -914,3 +914,36 @@ test('v1.9.0: «استرداد جزئي بوسطة» (bosta_partial_refund) — 
     assert.equal(p.tracking, '4962164025'); assert.equal(p.courier, 'Ahmed Ibraheem'); assert.equal(p.inLedger, true);
   } finally { globalThis.fetch = realFetch; }
 });
+
+// ─── v1.11.0 — تقسيم المطلوب توريده (نقدي/انستاباي/محفظة) من extra.sessionPaymentMethods — عرض فقط ───
+function sessionPM(DB, { batchId, ts, rows, xs = [], methods, key = 'sessionPaymentMethods' }) {
+  const sum = rows.reduce((s, r) => s + r.cc, 0), xsTot = xs.reduce((s, x) => s + parseFloat(x.amount), 0);
+  for (const r of rows) seed(DB, { ts, orderId: r.orderId, orderName: r.orderName, extra: {
+    result: 'success', batchId, courier: 'Saif', courierCollect: r.cc, extraShipping: xs, extraShippingTotal: xsTot.toFixed(2),
+    paymentMethods: { cash: String(r.cc), instapay: '0.00', wallet: '0.00' },
+    ...(key === 'sessionPaymentMethods' ? { sessionPaymentMethods: methods } : {}),
+    batchExpected: { orders: rows.length, payOrders: rows.length, refundOrders: 0, collect: sum.toFixed(2), extraShippingTotal: xsTot.toFixed(2), net: (sum - xsTot).toFixed(2),
+      ...(key === 'batchExpected' ? { methods } : {}) },
+  } });
+}
+test('تقسيم طرق الدفع v1.11.0: الجلسة بترجّع methods بالقروش (مجموعها = المتوقع بعد الشحن الإضافي) — ومن batchExpected.methods كبديل', async () => {
+  const { DB, env } = setup();
+  sessionPM(DB, { batchId: 'pm1', ts: '2026-11-02T12:00:00.000Z', xs: XS, methods: { cash: '2000.00', instapay: '500.00', wallet: '1225.00' },
+    rows: [{ orderId: '1', orderName: '#1', cc: 2800 }, { orderId: '2', orderName: '#2', cc: 1000 }] });
+  sessionPM(DB, { batchId: 'pm2', ts: '2026-11-02T12:05:00.000Z', key: 'batchExpected', methods: { cash: '100.00', instapay: '0.00', wallet: '50.00' },
+    rows: [{ orderId: '3', orderName: '#3', cc: 150 }] });
+  const { body } = await call(env, 'get_day', { params: { date: '2026-11-02' } });
+  const a = body.sessions.find(s => s.batchId === 'pm1'), b = body.sessions.find(s => s.batchId === 'pm2');
+  assert.deepEqual(a.methods, { cash: 200000, instapay: 50000, wallet: 122500 });
+  assert.equal(a.expectedPiastres, 372500);
+  assert.deepEqual(b.methods, { cash: 10000, instapay: 0, wallet: 5000 });
+});
+test('تقسيم طرق الدفع v1.11.0: مفيش بيانات (قديم/بوسطة) أو المجموع ≠ المتوقع = methods null (مفيش تخمين)، والتأكيد ما اتأثرش', async () => {
+  const { DB, env } = setup();
+  session(DB, { batchId: 'old1', ts: '2026-11-02T12:00:00.000Z', rows: [{ orderId: '1', orderName: '#1', cc: 500 }] });
+  sessionPM(DB, { batchId: 'bad1', ts: '2026-11-02T12:05:00.000Z', methods: { cash: '100.00', instapay: '0.00', wallet: '0.00' }, rows: [{ orderId: '2', orderName: '#2', cc: 500 }] });
+  const { body } = await call(env, 'get_day', { params: { date: '2026-11-02' } });
+  assert.equal(body.sessions.find(s => s.batchId === 'old1').methods, null);
+  assert.equal(body.sessions.find(s => s.batchId === 'bad1').methods, null);
+  assert.equal(body.sessions.find(s => s.batchId === 'bad1').status, 'pending');
+});
