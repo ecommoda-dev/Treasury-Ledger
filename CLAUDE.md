@@ -239,13 +239,13 @@ node check-log-values.mjs
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-worker-builder | v3.10.0 |
-| ecommoda-constants | v4.5.1 |
+| ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-html-builder | v8.7.0 |
-| shopify-graphql-helper | v2.5.0 |
+| shopify-graphql-helper | v3.4.0 (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
 
-آخر مطابقة: 15-11-2026 · `index.js` v1.8.0 · `index.html` v1.9.1
+آخر مطابقة: 27-12-2026 · `index.js` v1.12.0 (سطري constants + shopify-graphql-helper بس — Shopify Admin API `2026-10`) · `index.html` v1.9.1
 🔴 معلّقة: `check-log-values.mjs` نسخة محلية مبسّطة (استبدلها بالقانونية)
 
-آخر تحديث: 15-11-2026 — Worker v1.9.0 («استرداد جزئي بوسطة» · `bosta_partial_refund`). السابق: 15-11-2026 — Worker v1.8.0 (ملاحظة «صافي بوسطة» + ملاحظة RTO + 🟢/🔴 في المرآة). السابق: 15-11-2026 — `index.html` v1.9.1 (نافذة «جاري التسجيل…» أثناء الكتابة). السابق: 15-11-2026 — Worker v1.7.0 + `index.html` v1.9.0 (إغلاق يدوي للجلسة الناقصة). السابق: 14-11-2026 — Worker v1.6.0 (الشحن المجاني: أجر المندوب من `extra.freeShipping` في المقارنة والتسوية). السابق: 13-11-2026 — Worker v1.5.0 + `index.html` v1.8.1 (صفوف اتضافت بعد التأكيد)
+آخر تحديث: 27-12-2026 — Worker v1.12.0 (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار في URL الـ shopifyGQL بس؛ 5 مستندات GraphQL اتفحصت على 2026-10، صفر تغيير منطق). السابق: 15-11-2026 — Worker v1.9.0 («استرداد جزئي بوسطة» · `bosta_partial_refund`). السابق: 15-11-2026 — Worker v1.8.0 (ملاحظة «صافي بوسطة» + ملاحظة RTO + 🟢/🔴 في المرآة). السابق: 15-11-2026 — `index.html` v1.9.1 (نافذة «جاري التسجيل…» أثناء الكتابة). السابق: 15-11-2026 — Worker v1.7.0 + `index.html` v1.9.0 (إغلاق يدوي للجلسة الناقصة). السابق: 14-11-2026 — Worker v1.6.0 (الشحن المجاني: أجر المندوب من `extra.freeShipping` في المقارنة والتسوية). السابق: 13-11-2026 — Worker v1.5.0 + `index.html` v1.8.1 (صفوف اتضافت بعد التأكيد)
 
 </div>

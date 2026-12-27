@@ -1,5 +1,5 @@
-// EcomModa — Treasury-Ledger (Worker v1.10.0 — أجر مشوار S2 (extra.freeShipping.leg='return') بيتجمّع على الشحن مش بيستبدله · v1.9.0 — «استرداد جزئي بوسطة» (extra.source='bosta_partial_refund') + ملاحظة «صافي بوسطة» + ملاحظة RTO + أيقونة اتجاه في سطر المرآة)
-// skills: worker-builder v3.10.0 · constants v4.5.1 · shopify-graphql-helper v2.5.0 — 04-11-2026
+// EcomModa — Treasury-Ledger (Worker v1.12.0 — Shopify Admin API 2026-01 → 2026-10 (رقم الإصدار بس · 5 مستندات GraphQL اتفحصت على 2026-10) · v1.10.0 — أجر مشوار S2 (extra.freeShipping.leg='return') بيتجمّع على الشحن مش بيستبدله · v1.9.0 — «استرداد جزئي بوسطة» (extra.source='bosta_partial_refund') + ملاحظة «صافي بوسطة» + ملاحظة RTO + أيقونة اتجاه في سطر المرآة)
+// skills: worker-builder v3.10.0 · constants v6.5.0 · shopify-graphql-helper v3.4.0 — 27-12-2026 (الاتنين لبند API Version بس)
 //
 // دفتر الخزنة: موظف الخزنة يأكد إن فلوس كل جلسة تحصيل (tool='cod_payment') اتوردت فعلاً.
 // مصدر الحقيقة = جداول treasury_ledger / treasury_confirmations في D1 (append-only).
@@ -10,7 +10,7 @@
 // §CONSTANTS
 // ══════════════════════════════════════════════════════════════
 const TOOL_NAME      = 'treasury_ledger';
-const WORKER_VERSION = '1.11.0';
+const WORKER_VERSION = '1.12.0';
 
 const BOSTA_SRC = 'bosta_cash_cycle';  // extra.source لصفوف تحصيل بوسطة (COD-Payment-Center v3.11.0)
 // 🆕 v1.9.0 (15-11-2026 · قرار أحمد) — «استرداد جزئي بوسطة»: بوسطة بتدفع للعميل 2000 كاش بس (حد بوسطة) والباقي بيحوّله موظف التحصيل
@@ -511,7 +511,7 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify',
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let resp, text;
     try {
-      resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/2026-01/graphql.json`, {
+      resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/2026-10/graphql.json`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
         body:    JSON.stringify({ query, variables }),
