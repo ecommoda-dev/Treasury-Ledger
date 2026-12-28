@@ -1,5 +1,5 @@
-// EcomModa — Treasury-Ledger (Worker v1.12.0 — Shopify Admin API 2026-01 → 2026-10 (رقم الإصدار بس · 5 مستندات GraphQL اتفحصت على 2026-10) · v1.10.0 — أجر مشوار S2 (extra.freeShipping.leg='return') بيتجمّع على الشحن مش بيستبدله · v1.9.0 — «استرداد جزئي بوسطة» (extra.source='bosta_partial_refund') + ملاحظة «صافي بوسطة» + ملاحظة RTO + أيقونة اتجاه في سطر المرآة)
-// skills: worker-builder v3.10.0 · constants v6.5.0 · shopify-graphql-helper v3.4.0 — 27-12-2026 (الاتنين لبند API Version بس)
+// EcomModa — Treasury-Ledger (Worker v1.13.0 — worker-builder v4.6.1: ثابت SHOPIFY_API_VERSION + سطري التطبيق/الإصدار الفعلي في diag + سطري التكلفة ℹ️ · v1.12.0 — Shopify Admin API 2026-01 → 2026-10 (رقم الإصدار بس · 5 مستندات GraphQL اتفحصت على 2026-10) · v1.10.0 — أجر مشوار S2 (extra.freeShipping.leg='return') بيتجمّع على الشحن مش بيستبدله · v1.9.0 — «استرداد جزئي بوسطة» (extra.source='bosta_partial_refund') + ملاحظة «صافي بوسطة» + ملاحظة RTO + أيقونة اتجاه في سطر المرآة)
+// skills: worker-builder v4.6.1 · constants v6.5.0 · shopify-graphql-helper v3.4.0 — 28-12-2026 (constants و graphql-helper لبند API Version بس)
 //
 // دفتر الخزنة: موظف الخزنة يأكد إن فلوس كل جلسة تحصيل (tool='cod_payment') اتوردت فعلاً.
 // مصدر الحقيقة = جداول treasury_ledger / treasury_confirmations في D1 (append-only).
@@ -10,7 +10,8 @@
 // §CONSTANTS
 // ══════════════════════════════════════════════════════════════
 const TOOL_NAME      = 'treasury_ledger';
-const WORKER_VERSION = '1.12.0';
+const WORKER_VERSION = '1.13.0';
+const SHOPIFY_API_VERSION = '2026-10';   // ecommoda-constants §1 · مصدر واحد لـ shopifyGQL ولـ diag (worker-builder ⑨ · v4.6.0)
 
 const BOSTA_SRC = 'bosta_cash_cycle';  // extra.source لصفوف تحصيل بوسطة (COD-Payment-Center v3.11.0)
 // 🆕 v1.9.0 (15-11-2026 · قرار أحمد) — «استرداد جزئي بوسطة»: بوسطة بتدفع للعميل 2000 كاش بس (حد بوسطة) والباقي بيحوّله موظف التحصيل
@@ -511,7 +512,7 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify',
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let resp, text;
     try {
-      resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/2026-10/graphql.json`, {
+      resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/${SHOPIFY_API_VERSION}/graphql.json`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
         body:    JSON.stringify({ query, variables }),
@@ -557,6 +558,36 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify',
     return data;
   }
   throw lastErr || new Error(`${opName}: فشل غير معروف`);
+}
+
+// ─── §DIAG::shopifyApp — سطرين إلزاميين في `?action=diag` (worker-builder Step 5A ⑨ · v4.6.0) ───
+// ① أنهي Custom App الـ Worker واخد منه صلاحياته ② الإصدار المطلوب ↔ اللي شوبيفاي نفّذت بيه فعلًا.
+// منسوخة من `templates/worker-skeleton.js` كما هي — مستقلة بنداءها، ومابترميش: الفشل سطر أحمر لوحده.
+async function diagShopifyApp(env, token, apiVersion) {
+  const A = 'تطبيق شوبيفاي (Custom App)', V = 'شوبيفاي API version';
+  try {
+    const resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/${apiVersion}/graphql.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
+      body: JSON.stringify({ query: '{ currentAppInstallation { app { title apiKey } } }' }),
+    });
+    const served = resp.headers.get('X-Shopify-API-Version');
+    const version = {
+      ok: served === apiVersion, label: V,
+      detail: served
+        ? `المطلوب ${apiVersion} · الفعلي ${served}` + (served === apiVersion ? '' : ' — الأداة شغّالة على إصدار غير المكتوب في الكود')
+        : `المطلوب ${apiVersion} · شوبيفاي ما رجّعتش الهيدر X-Shopify-API-Version`,
+    };
+    const data = await resp.json().catch(() => null);
+    const app = data?.data?.currentAppInstallation?.app;
+    const why = data?.errors?.map?.(e => e.message).join(' | ') || `HTTP ${resp.status}`;
+    return [
+      { ok: !!app?.title, label: A, detail: app?.title ? `${app.title} · Client ID ${app.apiKey}` : `تعذّر — ${why}` },
+      version,
+    ];
+  } catch (e) {
+    return [{ ok: false, label: A, detail: e.message }, { ok: false, label: V, detail: `المطلوب ${apiVersion} · ${e.message}` }];
+  }
 }
 
 
@@ -1970,8 +2001,11 @@ if (action === 'get_employees') {
           add('صلاحية write_orders (كتابة المرآة)', scopes.includes('write_orders'), scopes.includes('write_orders') ? 'موجودة' : 'ناقصة — كتابة الميتافيلدز هتفشل');
           add('صلاحية read_orders / read_returns', scopes.includes('read_orders') || scopes.includes('write_orders'), 'read_returns: ' + (scopes.includes('read_returns') || scopes.includes('write_returns') ? 'موجودة' : 'ناقصة — المقارنة بالمرتجعات مش هتكمل'));
           add('read_all_orders (أوردرات أقدم من ٦٠ يوم)', scopes.includes('read_all_orders'), 'من غيرها: أوردر أقدم من ٦٠ يوم بيرجع "غير موجود" بدل خطأ صلاحية');
-          add('throttleStatus', true, JSON.stringify(_lastThrottle));
-          add('actualQueryCost (آخر نداء)', true, JSON.stringify(_lastQueryCost));
+          // v1.13.0 — سطرين معلومة ℹ️ (من غير ok — worker-builder ⑨ قاعدة ok · ⑮)؛ كانوا ok:true فبيتعرضوا ✅
+          checks.push({ label: 'throttleStatus', detail: JSON.stringify(_lastThrottle) });
+          checks.push({ label: 'actualQueryCost (آخر نداء)', detail: JSON.stringify(_lastQueryCost) });
+          // v1.13.0 (worker-builder ⑨ · v4.6.0) — اسم الـ Custom App + الإصدار المطلوب ↔ الفعلي
+          checks.push(...await diagShopifyApp(env, token, SHOPIFY_API_VERSION));
           // تعريفات الميتافيلد — لازم أحمد يكون عملها
           const defs = await shopifyGQL(env, token, `{ metafieldDefinitions(first: 5, ownerType: ORDER, namespace: "custom", key: "treasury_log") { nodes { key type { name } } } d2: metafieldDefinitions(first: 5, ownerType: ORDER, namespace: "custom", key: "treasury_total") { nodes { key type { name } } } }`, {}, 'diagDefs', costLog);
           const l = defs.data?.metafieldDefinitions?.nodes?.[0], t = defs.data?.d2?.nodes?.[0];
@@ -1979,7 +2013,7 @@ if (action === 'get_employees') {
           add('تعريف custom.treasury_total', t && t.type.name === MF_TOTAL.type, t ? `النوع ${t.type.name}` : 'مش معمول — اعمله من Settings → Custom data → Orders');
         } catch (e) { add('Shopify', false, e.message); }
         add('CORS origins', true, ALLOWED_ORIGINS.join(' · '));
-        return json({ ok: checks.every(c => c.ok), version: WORKER_VERSION, checks }, 200, request);
+        return json({ ok: checks.every(c => c.ok !== false), version: WORKER_VERSION, checks }, 200, request);   // سطور ℹ️ مابتحسبش
       }
 
       // ─── §LOG-ENDPOINTS ───────────────────────────────────────────

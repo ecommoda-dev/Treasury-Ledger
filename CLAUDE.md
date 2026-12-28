@@ -2,7 +2,7 @@
 
 # Treasury-Ledger — سياق الأداة
 
-![version](https://img.shields.io/badge/version-v1.10.0-blue)
+![version](https://img.shields.io/badge/version-v1.13.0-blue)
 
 > 🔴 **من 29-11-2026 الريبو ده Worker وبس (قرار أحمد)** — `index.html` والاختبارات/الفحوصات الخاصة بيه اتشالوا بلا تحويل (الرابط القديم `https://ecommoda-dev.github.io/Treasury-Ledger/` بقى 404). **الواجهة النسخة الوحيدة منها في `Treasury-Ledger.html` جوّه ريبو `Management-Center`** (مركز الإدارة) — أي تعديل على واجهة الأداة بيتعمل هناك، ومفيش Promote للـ Worker من هناك. فحص الواجهة على الـ Worker الحقيقي اتنقل لـ `Management-Center/docs/treasury-check.mjs` (بيشغّل `index.js` من الريبو ده فوق SQLite). السر: `WORKER_SECRET` لقيمة مجموعة `management_ops`. الأقسام التحت اللي بتوصف واجهة `index.html` بقت **تاريخية**.
 
@@ -206,7 +206,7 @@
 ## Endpoints (`index.js`)
 `check_employee` · `register_pin` · `verify_employee` · `log_logout` · `get_employees` (بوابة الدخول) ·
 `get_day` · `get_pending` · `confirm_session` · `settle_historical` · `ack_incomplete` · `reverse_entry` · `rebuild_mirror` · `get_order` · `get_alerts` · `list_ledger_orders` · `compare_orders` ·
-`get_logs` · `get_logs_count` · `get_logs_export` · `get_config` · `diag`.
+`get_logs` · `get_logs_count` · `get_logs_export` · `get_config` · `diag` (من v1.13.0 فيه `تطبيق شوبيفاي (Custom App)` و`شوبيفاي API version` — المطلوب ↔ الفعلي من `X-Shopify-API-Version` — وسطري throttleStatus/actualQueryCost معلومة ℹ️ من غير `ok`).
 CORS مقفول على `https://ecommoda-dev.github.io`.
 
 ## المقارنة مع Shopify (قراءة فقط)
@@ -223,7 +223,7 @@ npm test                # tests/worker.test.mjs — منطق الـ Worker فو�
 node check-log-values.mjs
 # فحص الواجهة على الـ Worker الحقيقي: في ريبو Management-Center → node docs/treasury-check.mjs
 ```
-⚠️ `check-log-values.mjs` هنا **نسخة محلية مبسّطة** (النسخة القانونية v3.2 ما كانتش متاحة وقت البناء) — استبدلها بالقانونية.
+✅ `check-log-values.mjs` اتستبدل بالنسخة القانونية v3.2 (28-12-2026 · Worker v1.13.0). ⚠️ النسخة المحلية القديمة كانت كمان بتقارن `LOG_REGISTRY` بـ`log-values.json`؛ القانونية مابتعملش ده — المطابقة اتراجعت يدويًا وقت الاستبدال (متطابقين)، فأي قيمة جديدة تتضاف في الاتنين في نفس الـ commit.
 
 ## بنود مفتوحة / مؤجلة
 | # | البند |
@@ -238,14 +238,13 @@ node check-log-values.mjs
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | v3.10.0 |
+| ecommoda-worker-builder | v4.6.1 |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-html-builder | v8.7.0 |
 | shopify-graphql-helper | v3.4.0 (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
 
-آخر مطابقة: 27-12-2026 · `index.js` v1.12.0 (سطري constants + shopify-graphql-helper بس — Shopify Admin API `2026-10`) · `index.html` v1.9.1
-🔴 معلّقة: `check-log-values.mjs` نسخة محلية مبسّطة (استبدلها بالقانونية)
+آخر مطابقة: 28-12-2026 · `index.js` v1.13.0 (worker-builder v4.6.1 — checker v3.2 · `SHOPIFY_API_VERSION` · سطري التطبيق/الإصدار في `diag`) · `index.html` v1.9.1
 
-آخر تحديث: 27-12-2026 — Worker v1.12.0 (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار في URL الـ shopifyGQL بس؛ 5 مستندات GraphQL اتفحصت على 2026-10، صفر تغيير منطق). السابق: 15-11-2026 — Worker v1.9.0 («استرداد جزئي بوسطة» · `bosta_partial_refund`). السابق: 15-11-2026 — Worker v1.8.0 (ملاحظة «صافي بوسطة» + ملاحظة RTO + 🟢/🔴 في المرآة). السابق: 15-11-2026 — `index.html` v1.9.1 (نافذة «جاري التسجيل…» أثناء الكتابة). السابق: 15-11-2026 — Worker v1.7.0 + `index.html` v1.9.0 (إغلاق يدوي للجلسة الناقصة). السابق: 14-11-2026 — Worker v1.6.0 (الشحن المجاني: أجر المندوب من `extra.freeShipping` في المقارنة والتسوية). السابق: 13-11-2026 — Worker v1.5.0 + `index.html` v1.8.1 (صفوف اتضافت بعد التأكيد)
+آخر تحديث: 28-12-2026 — Worker v1.13.0 (مطابقة `ecommoda-worker-builder` v4.6.1: `check-log-values.mjs` → القانونية v3.2 · ثابت `SHOPIFY_API_VERSION` لـ `shopifyGQL` و`diag` · `diag` + سطري التطبيق والإصدار الفعلي · سطري التكلفة بقوا ℹ️ و`ok` الكلية `ok !== false`؛ صفر تغيير منطق الدفتر). السابق: 27-12-2026 — Worker v1.12.0 (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار في URL الـ shopifyGQL بس؛ 5 مستندات GraphQL اتفحصت على 2026-10، صفر تغيير منطق). السابق: 15-11-2026 — Worker v1.9.0 («استرداد جزئي بوسطة» · `bosta_partial_refund`). السابق: 15-11-2026 — Worker v1.8.0 (ملاحظة «صافي بوسطة» + ملاحظة RTO + 🟢/🔴 في المرآة). السابق: 15-11-2026 — `index.html` v1.9.1 (نافذة «جاري التسجيل…» أثناء الكتابة). السابق: 15-11-2026 — Worker v1.7.0 + `index.html` v1.9.0 (إغلاق يدوي للجلسة الناقصة). السابق: 14-11-2026 — Worker v1.6.0 (الشحن المجاني: أجر المندوب من `extra.freeShipping` في المقارنة والتسوية). السابق: 13-11-2026 — Worker v1.5.0 + `index.html` v1.8.1 (صفوف اتضافت بعد التأكيد)
 
 </div>
