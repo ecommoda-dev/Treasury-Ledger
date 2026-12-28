@@ -240,8 +240,10 @@ node check-log-values.mjs
 |---|---|
 | ecommoda-worker-builder | v4.6.1 |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
-| ecommoda-html-builder | v8.7.0 |
+| ecommoda-html-builder | v10.7.0 |
 | shopify-graphql-helper | v3.4.0 (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
+
+آخر مطابقة (الواجهة): 28-12-2026 · `Management-Center/Treasury-Ledger.html` في الهب v1.2.0 (html-builder v10.7.0 — سجل العمليات على EcoTable server بنفس باراميترات `get_logs` · صفر تغيير في نداءات الكتابة). 🟡 مؤجَّلة: جداول جلسات التأكيد لسه مكتوبة بالإيد (EcoTable مافيهوش تجميع بالمندوب) — التفاصيل في `CLAUDE.md` بتاع الهب.
 
 آخر مطابقة: 28-12-2026 · `index.js` v1.13.0 (worker-builder v4.6.1 — checker v3.2 · `SHOPIFY_API_VERSION` · سطري التطبيق/الإصدار في `diag`) · `index.html` v1.9.1
 
